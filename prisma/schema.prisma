@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+enum Role {
+  USER
+  ASSISTANT
+}
+
+model User {
+  id            String    @id   @default(uuid())
+  userName      String    @unique
+  email         String    @unique
+  password      String
+  phoneNumber   Int?
+  company       String?
+  refreshToken  String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  files         File[]
+  messages      Message[]
+}
+
+model File {
+  id            String    @id   @default(uuid())
+  userId        String
+  fileName      String
+  createdAt     DateTime        @default(now())
+
+  user          User            @relation(fields: [userId],   references: [id])
+}
+
+model Message {
+  id            String    @id   @default(uuid())
+  userId        String
+  role          Role
+  content       String
+  createdAt     DateTime        @default(now())
+
+  user          User            @relation(fields: [userId],references: [id])
+}
